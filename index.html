@@ -101,7 +101,6 @@ button.opt.bad{background:#fbdcd8;border-color:var(--hawa)}
 <header>
 <svg viewBox="0 0 120 44" aria-hidden="true"><path d="M20 12c4-9 10-9 14 0M48 12c4-9 10-9 14 0" fill="none" stroke="#3e8e5a" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="9" r="5" fill="#e8782a"/><circle cx="96" cy="11" r="4" fill="#c8342b"/><rect x="4" y="12" width="112" height="28" rx="14" fill="#e5a93d" stroke="#3a2a1c" stroke-width="3"/><path d="M26 18l8 16M48 18l8 16M70 18l8 16M92 18l8 16" stroke="#b9791f" stroke-width="3.5" stroke-linecap="round"/></svg>
 <div><h1>From Cholon to the 13th</h1><p class="zh">從堤岸到十三區：法國東南亞華人的文化移動</p></div>
-<div class="team" aria-label="Team Bánh mì"><span><i style="background:var(--jeannie)"></i>Jeannie</span><span><i style="background:var(--andy)"></i>Andy</span><span><i style="background:var(--hawa)"></i>Hawa</span></div>
 </header>
 <nav class="bar" id="bar" aria-label="Stops"></nav>
 <div class="main">
@@ -112,6 +111,7 @@ button.opt.bad{background:#fbdcd8;border-color:var(--hawa)}
 </div>
 <section class="card" id="card" aria-live="polite"></section>
 </div>
+<p style="text-align:center;color:var(--mute);font-size:13px;margin:22px 0 0">A project by Team Bánh mì · Chinese Culture and Society, 2026</p>
 <div class="navbar"><button class="b alt" id="prev">← Back</button><span class="pos" id="pos"></span><button class="b" id="next">Next stop →</button></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="qb" id="qb"></div></div>
 <script>
@@ -186,11 +186,11 @@ STOPS.forEach(function(s,i){var b=document.createElement("button");b.className="
  var n=document.createElement("b");n.textContent=s.n;b.appendChild(n);b.appendChild(document.createTextNode(s.bar));b.onclick=function(){show(i)};BAR.appendChild(b)});
 function show(i){cur=i;seen[i]=true;var s=STOPS[i],c=document.getElementById("card");c.style.setProperty("--c","var("+s.c+")");c.textContent="";c.scrollTop=0;
  function add(tag,cls,txt,p){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;(p||c).appendChild(e);return e}
- var pl=add("span","pill",s.who+"’s stop "+s.n);pl.style.setProperty("--c","var("+s.c+")");
+ var pl=add("span","pill","Stop "+s.n+" of "+STOPS.length);pl.style.setProperty("--c","var("+s.c+")");
  add("p","per",s.per);add("h2","",s.title);add("p","t",s.text);
  var t=add("div","tags","");s.tags.forEach(function(g){var r=add("div","tag","",t);r.style.setProperty("--tc","var(--"+(g[1]==="kept"?"jeannie":g[1]==="changed"?"andy":"hawa")+")");
   var b=add("b","",g[1],r);add("span","",g[0]+": "+g[2],r)});
- add("p","src",s.src);
+
  document.getElementById("stage").className="stage "+(i<4?"asia":"fr");
  document.querySelectorAll(".mk").forEach(function(m){m.classList.toggle("on",+m.getAttribute("data-n")===s.n)});
  document.querySelectorAll(".st").forEach(function(b,j){b.classList.toggle("cur",j===i);b.classList.toggle("seen",!!seen[j]&&j!==i)});
@@ -207,7 +207,7 @@ function score(a){return a?a.reduce(function(t,x,i){return t+(x===QUIZ[i].a?1:0)
 function intro(){var b=document.getElementById("qb");b.textContent="";ov(true);
  mk(b,"h2","","Hi, we’re Team Bánh mì!");
  mk(b,"p","","Bánh mì is a French baguette filled with Vietnamese flavours. Our project follows people who also carry two cultures: Chinese families who moved from southern China to Vietnam, and later to France.");
- mk(b,"p","","Follow the seven stops on the map. Before you go, answer six quick questions. We’ll tell you the answers as you go. At the end, the same questions come back and you can see what you picked up on the way.");
+ mk(b,"p","","Follow the seven stops on the map. Before you go, answer six quick questions. If you miss one, you can try again. At the end, the same questions come back and you can see what you picked up on the way.");
  var r=mk(b,"div","row");var a=mk(r,"button","b","Start the quiz");a.onclick=function(){quiz("pre")};
  var s=mk(r,"button","b alt","Skip to the map");s.onclick=function(){preA=null;ov(false)}}
 function quiz(ph){phase=ph;ans=[];qi=0;ov(true);ask()}
@@ -215,9 +215,11 @@ function ask(){var b=document.getElementById("qb"),Q=QUIZ[qi];b.textContent="";
  mk(b,"h2","",phase==="pre"?"Warm-up quiz":"Final quiz");
  mk(b,"p","meta","Question "+(qi+1)+" of "+QUIZ.length+(phase==="post"?" · answers at the end":""));
  mk(b,"p","qq",Q.q);var btns=[];
- Q.o.forEach(function(t,i){var o=mk(b,"button","opt",t);btns.push(o);o.onclick=function(){ans[qi]=i;
-  if(phase==="pre"){btns.forEach(function(x,j){x.disabled=true;if(j===Q.a)x.classList.add("ok");else if(j===i)x.classList.add("bad")});
-   var ok=i===Q.a,f=mk(b,"div","fb"+(ok?"":" no"));mk(f,"b","",(ok?"Yes! ":"Not quite. ")+"The answer: "+Q.o[Q.a]+". ");f.appendChild(document.createTextNode(Q.e));
+ Q.o.forEach(function(t,i){var o=mk(b,"button","opt",t);btns.push(o);o.onclick=function(){if(ans[qi]===undefined)ans[qi]=i;
+  if(phase==="pre"){var old=b.querySelector(".fb");if(old)old.remove();
+   if(i!==Q.a){o.disabled=true;o.classList.add("bad");var w=mk(b,"div","fb no","Not quite. Try another answer!");return}
+   btns.forEach(function(x,j){x.disabled=true;if(j===Q.a)x.classList.add("ok")});
+   var first=ans[qi]===Q.a,f=mk(b,"div","fb");mk(f,"b","",(first?"Yes! ":"That’s it! ")+"The answer: "+Q.o[Q.a]+". ");f.appendChild(document.createTextNode(Q.e));
    var n=mk(b,"button","b",qi<QUIZ.length-1?"Next question →":"Start the journey");n.style.marginTop="6px";n.onclick=function(){qi++;if(qi<QUIZ.length)ask();else done()};n.focus()}
   else{qi++;if(qi<QUIZ.length)ask();else done()}}})}
 function done(){if(phase==="pre"){preA=ans.slice();ov(false)}else{postA=ans.slice();results()}}
